@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GSTScore AI — MSME Credit Intelligence Platform</title>
+
+<!-- Fonts: DM Sans (body) + DM Mono (numbers) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+/* ===================================================
+   CSS VARIABLES & THEME SYSTEM
+=================================================== */
+:root {
+  --navy:       #0A2540;
+  --navy-80:    rgba(10,37,64,0.85);
+  --navy-light: #0E3057;
+  --teal:       #00C49A;
+  --teal-dark:  #00A882;
+  --teal-glow:  rgba(0,196,154,0.18);
+  --teal-glow2: rgba(0,196,154,0.08);
+  --bg:         #F0F4F9;
+  --bg2:        #E8EDF5;
+  --surface:    #FFFFFF;
+  --surface2:   #F7FAFC;
+  --border:     rgba(10,37,64,0.09);
+  --text:       #0A2540;
+  --text-2:     #4A6080;
+  --text-3:     #8A9BB0;
+  --shadow-sm:  0 2px 8px rgba(10,37,64,0.07);
+  --shadow-md:  0 8px 28px rgba(10,37,64,0.11);
+  --shadow-lg:  0 20px 60px rgba(10,37,64,0.14);
+  --shadow-teal:0 8px 32px rgba(0,196,154,0.22);
+  --radius-sm:  10px;
+  --radius-md:  14px;
+  --radius-lg:  20px;
+  --radius-xl:  28px;
+  --red:        #EF4444;
+  --orange:     #F59E0B;
+  --green:      #10B981;
+  --transition: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg:        #060E1A;
+  --bg2:       #0C1A2E;
+  --surface:   #0F2035;
+  --surface2:  #152840;
+  --border:    rgba(255,255,255,0.07);
+  --text:      #E8F0FA;
+  --text-2:    #8AACC8;
+  --text-3:    #4A6A8A;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 8px 28px rgba(0,0,0,0.4);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* ===================================================
+   RESET & BASE
+=================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  transition: background 0.4s var(--transition), color 0.4s var(--transition);
+  overflow-x: hidden;
+}
+
+/* Subtle background grid pattern */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(10,37,64,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10,37,64,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+[data-theme="dark"] body::before {
+  background-image:
+    linear-gradient(rgba(0,196,154,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,196,154,0.03) 1px, transparent 1px);
+}
+
+.app-wrapper { position: relative; z-index: 1; }
+
+/* ===================================================
+   HEADER
+=================================================== */
+.header {
+  background: var(--navy);
+  padding: 0 36px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  opacity: 0.6;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--teal), #00A882);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgba(0,196,154,0.4);
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+.logo-text span { color: var(--teal); }
+
+.header-right { display: flex; align-items: center; gap: 16px; }
+
+.theme-toggle {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s;
+  font-size: 14px;
+}
+.theme-toggle:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+.badge {
+  background: rgba(0,196,154,0.15);
+  border: 1px solid rgba(0,196,154,0.3);
+  color: var(--teal);
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.profile {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.avatar {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #1a6B8A, #2880AA);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+.profile-info { line-height: 1.2; }
+.profile-name { font-size: 13px; font-weight: 600; color: #fff; }
+.profile-role { font-size: 11px; color: rgba(255,255,255,0.45); }
+
+/* ===================================================
+   HERO SUBHEADER
+=================================================== */
+.subheader {
+  background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy) 100%);
+  padding: 20px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.subheader-left h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.2px;
+}
+.subheader-left p {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 2px;
+}
+.subheader-stats { display: flex; gap: 24px; }
+.stat-pill {
+  text-align: center;
+}
+.stat-pill-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--teal);
+  display: block;
+  line-height: 1;
+}
+.stat-pill-label {
+  font-size: 10px;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-top: 3px;
+  display: block;
+}
+
+/* ===================================================
+   MAIN LAYOUT
+=================================================== */
+.main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 30px 28px 60px;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ===================================================
+   CARD BASE
+=================================================== */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transition: box-shadow 0.3s var(--transition), border-color 0.3s;
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title-icon {
+  width: 26px; height: 26px;
+  background: var(--teal-glow);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--teal);
+  font-size: 12px;
+}
+.card-body { padding: 20px 22px; }
+
+/* ===================================================
+   LEFT COLUMN — INPUT PANEL
+=================================================== */
+.left-col { display: flex; flex-direction: column; gap: 20px; }
+
+/* Input fields */
+.form-group { margin-bottom: 16px; }
+.form-group:last-of-type { margin-bottom: 20px; }
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-label i {
+  color: var(--teal);
+  font-size: 11px;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-input::placeholder { color: var(--text-3); }
+.form-input:focus, .form-select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(0,196,154,0.12);
+  background: var(--surface);
+}
+
+.select-wrapper {
+  position: relative;
+}
+.select-wrapper::after {
+  content: '\f078';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 10px;
+  color: var(--text-3);
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input-prefix {
+  position: relative;
+}
+.input-prefix .currency {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: none;
+}
+.input-prefix .form-input { padding-left: 28px; }
+
+/* Generate button */
+.btn-generate {
+  width: 100%;
+  height: 50px;
+  background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: var(--shadow-teal);
+  transition: all 0.25s var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.btn-generate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.btn-generate:hover::before { opacity: 1; }
+.btn-generate:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(0,196,154,0.35); }
+.btn-generate:active { transform: translateY(0); }
+
+/* Mini info card */
+.info-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--teal-glow2);
+  border: 1px solid rgba(0,196,154,0.2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: var(--teal-dark);
+  font-weight: 500;
+}
+
+/* ===================================================
+   LOADING OVERLAY
+=================================================== */
+.loading-overlay {
+  display: none;
+  padding: 40px 20px;
+  text-align: center;
+}
+.loading-overlay.active { display: block; }
+
+.loading-spinner {
+  width: 56px; height: 56px;
+  border: 3px solid var(--border);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin: 0 auto 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-steps { list-style: none; text-align: left; max-width: 220px; margin: 0 auto; }
+.loading-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 13px;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity 0.4s, color 0.4s;
+}
+.loading-step.done { opacity: 1; color: var(--text); }
+.loading-step.done .step-dot { background: var(--teal); }
+.loading-step.active { opacity: 1; color: var(--teal); }
+.loading-step.active .step-dot { background: var(--teal); animation: pulse-dot 0.8s ease infinite; }
+.step-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+}
+@keyframes pulse-dot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.5)} }
+
+/* ===================================================
+   RIGHT COLUMN GRID
+=================================================== */
+.right-col { display: flex; flex-direction: column; gap: 20px; }
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* ===================================================
+   SCORE CARD
+=================================================== */
+.score-card {
+  background: linear-gradient(145deg, var(--navy), var(--navy-light));
+  border-radius: var(--radius-xl);
+  padding: 28px 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.score-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(0,196,154,0.18), transparent 70%);
+  border-radius: 50%;
+}
+.score-card::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,100,200,0.15), transparent 70%);
+  border-radius: 50%;
+}
+.score-card-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 14px;
+  position: relative; z-index: 1;
+}
+
+/* Circular gauge */
+.gauge-wrap {
+  position: relative;
+  width: 130px; height: 130px;
+  margin-bottom: 16px;
+  z-index: 1;
+}
+.gauge-svg { width: 130px; height: 130px; transform: rotate(-90deg); }
+.gauge-bg { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 9; }
+.gauge-fill {
+  fill: none;
+  stroke: url(#gaugeGradient);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 345;
+  stroke-dashoffset: 345;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.4,0,0.2,1);
+}
+.gauge-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.gauge-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 34px;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.gauge-denom {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 2px;
+}
+
+.score-badge {
+  padding: 5px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  z-index: 1;
+  position: relative;
+}
+.score-badge.low  { background: rgba(16,185,129,0.2); color: #34D399; border: 1px solid rgba(16,185,129,0.3); }
+.score-badge.med  { background: rgba(245,158,11,0.2); color: #FBBF24; border: 1px solid rgba(245,158,11,0.3); }
+.score-badge.high { background: rgba(239,68,68,0.2);  color: #F87171; border: 1px solid rgba(239,68,68,0.3); }
+
+/* ===================================================
+   METRIC CARDS (Risk + Loan)
+=================================================== */
+.metric-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: box-shadow 0.3s;
+}
+.metric-card:hover { box-shadow: var(--shadow-md); }
+.metric-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+.metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--text-3);
+}
+.metric-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.metric-sub {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* Risk indicator bar */
+.risk-bar-wrap { margin-top: 4px; }
+.risk-bar-track {
+  height: 5px;
+  background: var(--bg2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  width: 0;
+}
+
+/* ===================================================
+   INSIGHTS PANEL
+=================================================== */
+.insights-panel { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; }
+.insight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.insight-item:last-child { border-bottom: none; }
+.insight-item.visible { opacity: 1; transform: translateX(0); }
+.insight-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.insight-text { font-size: 13px; color: var(--text); line-height: 1.45; }
+.insight-text strong { color: var(--text); font-weight: 600; }
+
+/* ===================================================
+   AI EXPLAINABILITY
+=================================================== */
+.factor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.factor-row:last-child { border-bottom: none; }
+.factor-name {
+  flex: 0 0 170px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.factor-bar-wrap { flex: 1; }
+.factor-bar-track {
+  height: 7px;
+  background: var(--bg2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.factor-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  width: 0;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+}
+.factor-score {
+  flex: 0 0 50px;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--teal);
+}
+
+/* ===================================================
+   CHART CARD
+=================================================== */
+.chart-container { position: relative; height: 220px; }
+
+/* ===================================================
+   DOWNLOAD BUTTON
+=================================================== */
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--teal-glow);
+  border: 1.5px solid rgba(0,196,154,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--teal);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-download:hover { background: var(--teal); color: #fff; border-color: var(--teal); box-shadow: var(--shadow-teal); }
+
+/* ===================================================
+   PLACEHOLDER STATE
+=================================================== */
+.placeholder-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  gap: 16px;
+  text-align: center;
+}
+.placeholder-icon {
+  width: 68px; height: 68px;
+  background: var(--teal-glow2);
+  border: 1.5px dashed rgba(0,196,154,0.3);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(0,196,154,0.5);
+  font-size: 26px;
+}
+.placeholder-title { font-size: 15px; font-weight: 600; color: var(--text-2); }
+.placeholder-sub { font-size: 12.5px; color: var(--text-3); max-width: 220px; }
+
+/* ===================================================
+   RESULTS AREA STATES
+=================================================== */
+#results-area { display: none; }
+#results-area.visible { display: block; animation: fadeUp 0.5s var(--transition) both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:translateY(0) } }
+
+/* ===================================================
+   FOOTER
+=================================================== */
+.footer {
+  background: var(--navy);
+  text-align: center;
+  padding: 18px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.3px;
+  position: relative;
+}
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,196,154,0.4), transparent);
+}
+.footer span { color: var(--teal); font-weight: 600; }
+
+/* ===================================================
+   RESPONSIVE
+=================================================== */
+@media (max-width: 960px) {
+  .main { grid-template-columns: 1fr; }
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .header { padding: 0 20px; }
+  .subheader { padding: 16px 20px; }
+  .main { padding: 20px 16px 48px; }
+}
+@media (max-width: 600px) {
+  .results-grid { grid-template-columns: 1fr; }
+  .subheader-stats { display: none; }
+  .badge { display: none; }
+  .profile-info { display: none; }
+}
+
+/* ===================================================
+   UTILITY
+=================================================== */
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.text-teal { color: var(--teal); }
+.fw-600 { font-weight: 600; }
+.mt-4 { margin-top: 4px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+</style>
+</head>
+
+<body>
+<div class="app-wrapper">
+
+<!-- ===================================================
+     HEADER
+=================================================== -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">🧠</div>
+    <div class="logo-text">Credi<span>GST</span> AI</div>
+  </div>
+  <div class="header-right">
+    <div class="badge">LIVE DEMO</div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <i class="fa fa-moon"></i>
+    </button>
+    <div class="profile">
+      <div class="avatar">BA</div>
+      <div class="profile-info">
+        <div class="profile-name">Bank Analyst</div>
+        <div class="profile-role">Credit Risk Team</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================================================
+     SUBHEADER
+=================================================== -->
+<div class="subheader">
+  <div class="subheader-left">
+    <h1>AI-Powered MSME Credit Risk Assessment</h1>
+    <p>Transforming GST Data into Credit Intelligence &nbsp;·&nbsp; Innovation Festival 2026</p>
+  </div>
+  <div class="subheader-stats">
+    <div class="stat-pill">
+      <span class="stat-pill-val">63M+</span>
+      <span class="stat-pill-label">MSMEs in India</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-val">₹530B</span>
+      <span class="stat-pill-label">Credit Gap</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-val">~1.8s</span>
+      <span class="stat-pill-label">Score Latency</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     MAIN CONTENT
+=================================================== -->
+<main class="main">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-col">
+
+    <!-- Input Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-title-icon"><i class="fa fa-database"></i></div>
+          GST Data Input
+        </div>
+        <div class="info-tag"><i class="fa fa-shield-halved"></i> Encrypted</div>
+      </div>
+      <div class="card-body" id="inputBody">
+
+        <!-- Monthly Sales -->
+        <div class="form-group">
+          <label class="form-label"><i class="fa fa-chart-line"></i> Monthly Sales (₹)</label>
+          <div class="input-prefix">
+            <span class="currency">₹</span>
+            <input type="number" class="form-input" id="sales" placeholder="e.g. 250000" min="0"/>
+          </div>
+        </div>
+
+        <!-- GST Paid -->
+        <div class="form-group">
+          <label class="form-label"><i class="fa fa-receipt"></i> GST Paid (₹)</label>
+          <div class="input-prefix">
+            <span class="currency">₹</span>
+            <input type="number" class="form-input" id="gstPaid" placeholder="e.g. 45000" min="0"/>
+          </div>
+        </div>
+
+        <!-- Filing Delay -->
+        <div class="form-group">
+          <label class="form-label"><i class="fa fa-clock"></i> Filing Delay History</label>
+          <div class="select-wrapper">
+            <select class="form-select" id="delay">
+              <option value="none">No Delay — Always on time</option>
+              <option value="minor">Minor Delay — Occasional</option>
+              <option value="frequent">Frequent Delay — Often late</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Business Age -->
+        <div class="form-group">
+          <label class="form-label"><i class="fa fa-building"></i> Business Age</label>
+          <div class="select-wrapper">
+            <select class="form-select" id="bizAge">
+              <option value="lt1">Less than 1 Year</option>
+              <option value="1to3">1 – 3 Years</option>
+              <option value="gt3" selected>3+ Years (Established)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Loading state (hidden by default) -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="loading-spinner"></div>
+          <ul class="loading-steps">
+            <li class="loading-step" id="step1"><span class="step-dot"></span>Fetching GST filing history...</li>
+            <li class="loading-step" id="step2"><span class="step-dot"></span>Analyzing revenue patterns...</li>
+            <li class="loading-step" id="step3"><span class="step-dot"></span>Running AI risk model...</li>
+            <li class="loading-step" id="step4"><span class="step-dot"></span>Generating credit score...</li>
+          </ul>
+        </div>
+
+        <button class="btn-generate" id="generateBtn" onclick="handleGenerate()">
+          <i class="fa fa-bolt"></i>
+          Generate AI Credit Score
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Quick Guide Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-title-icon"><i class="fa fa-circle-info"></i></div>
+          Scoring Criteria
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="factor-row" style="padding:6px 0">
+            <div class="factor-name" style="font-size:12px">Filing Regularity</div>
+            <div class="factor-score" style="font-size:12px">+20 pts</div>
+          </div>
+          <div class="factor-row" style="padding:6px 0">
+            <div class="factor-name" style="font-size:12px">GST-to-Sales Ratio</div>
+            <div class="factor-score" style="font-size:12px">+15 pts</div>
+          </div>
+          <div class="factor-row" style="padding:6px 0">
+            <div class="factor-name" style="font-size:12px">Sales Volume</div>
+            <div class="factor-score" style="font-size:12px">+15 pts</div>
+          </div>
+          <div class="factor-row" style="padding:6px 0">
+            <div class="factor-name" style="font-size:12px">Business Maturity</div>
+            <div class="factor-score" style="font-size:12px">+10 pts</div>
+          </div>
+          <div class="factor-row" style="padding:6px 0">
+            <div class="factor-name" style="font-size:12px">Base Score</div>
+            <div class="factor-score" style="font-size:12px">40 pts</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:10px 12px;background:var(--teal-glow2);border-radius:8px;border:1px solid rgba(0,196,154,0.15)">
+          <p style="font-size:11.5px;color:var(--text-2);line-height:1.5">
+            <strong style="color:var(--teal)">AI Model:</strong> Weighted scoring across 4 compliance and financial behaviour factors. Max score: 100.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END LEFT COLUMN -->
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-col">
+
+    <!-- Placeholder State -->
+    <div id="placeholderState">
+      <div class="card">
+        <div class="placeholder-state">
+          <div class="placeholder-icon"><i class="fa fa-brain"></i></div>
+          <div class="placeholder-title">Awaiting GST Data Input</div>
+          <div class="placeholder-sub">Fill in the MSME's GST details on the left and generate an AI credit score.</div>
+        </div>
+      </div>
+
+      <!-- Chart always visible -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-title-icon"><i class="fa fa-chart-area"></i></div>
+            Sample Monthly Sales Trend
+          </div>
+          <div class="info-tag"><i class="fa fa-database"></i> 6-Month View</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="salesChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS AREA (hidden until score generated) -->
+    <div id="results-area">
+
+      <!-- Top Row: Score + Risk + Loan -->
+      <div class="results-grid">
+
+        <!-- Credit Score Card -->
+        <div class="score-card">
+          <div class="score-card-label">AI Credit Score</div>
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#00C49A"/>
+                  <stop offset="100%" style="stop-color:#00F0C0"/>
+                </linearGradient>
+              </defs>
+              <circle class="gauge-bg" cx="60" cy="60" r="54"/>
+              <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="54"/>
+            </svg>
+            <div class="gauge-inner">
+              <div class="gauge-number" id="gaugeNumber">—</div>
+              <div class="gauge-denom">/ 100</div>
+            </div>
+          </div>
+          <div class="score-badge" id="scoreBadge">—</div>
+        </div>
+
+        <!-- Risk Indicator Card -->
+        <div class="metric-card">
+          <div class="metric-icon" id="riskIcon" style="background:var(--teal-glow)">
+            <i class="fa fa-shield" style="color:var(--teal)"></i>
+          </div>
+          <div class="metric-label">Risk Level</div>
+          <div class="metric-value" id="riskValue">—</div>
+          <div class="risk-bar-wrap">
+            <div class="risk-bar-track">
+              <div class="risk-bar-fill" id="riskBar"></div>
+            </div>
+          </div>
+          <div class="metric-sub" id="riskSub">—</div>
+        </div>
+
+        <!-- Loan Recommendation Card -->
+        <div class="metric-card">
+          <div class="metric-icon" style="background:rgba(99,102,241,0.1)">
+            <i class="fa fa-landmark" style="color:#818CF8"></i>
+          </div>
+          <div class="metric-label">Loan Eligibility</div>
+          <div class="metric-value" id="loanValue" style="font-size:14px">—</div>
+          <div class="metric-sub" id="loanSub">—</div>
+          <button class="btn-download" id="downloadBtn" onclick="downloadReport()" style="margin-top:4px">
+            <i class="fa fa-download"></i> Report
+          </button>
+        </div>
+
+      </div><!-- /results-grid -->
+
+      <!-- Insights Panel -->
+      <div class="card insights-panel" style="margin-top:0">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-title-icon"><i class="fa fa-lightbulb"></i></div>
+            AI-Generated Insights
+          </div>
+          <div class="info-tag"><i class="fa fa-robot"></i> Auto-analysed</div>
+        </div>
+        <div id="insightsList"></div>
+      </div>
+
+      <!-- AI Explainability -->
+      <div class="card">
+        <div class="card-header flex-between">
+          <div class="card-title">
+            <div class="card-title-icon"><i class="fa fa-magnifying-glass-chart"></i></div>
+            AI Decision Explanation
+          </div>
+          <div class="info-tag"><i class="fa fa-eye"></i> Explainable AI</div>
+        </div>
+        <div class="card-body" id="factorsList"></div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="card-title-icon"><i class="fa fa-chart-area"></i></div>
+            Monthly Sales Trend
+          </div>
+          <div class="info-tag"><i class="fa fa-database"></i> 6-Month View</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="salesChartResult"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /results-area -->
+
+  </div>
+  <!-- END RIGHT COLUMN -->
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  Prototype for <span>Innovation Festival 2026</span> &nbsp;·&nbsp;
+  <span>Central University of Karnataka</span>, Kalaburagi &nbsp;·&nbsp;
+  Department of Commerce &nbsp;·&nbsp; AI-Based MSME Credit Intelligence
+</footer>
+
+</div><!-- /app-wrapper -->
+
+<!-- ===================================================
+     JAVASCRIPT
+=================================================== -->
+<script>
+/* ─────────────────────────────────────
+   THEME TOGGLE
+───────────────────────────────────── */
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeToggle.innerHTML = isDark
+    ? '<i class="fa fa-moon"></i>'
+    : '<i class="fa fa-sun"></i>';
+  // Redraw charts with updated theme
+  if (salesChartInstance) { salesChartInstance.destroy(); salesChartInstance = null; }
+  if (salesChartResultInstance) { salesChartResultInstance.destroy(); salesChartResultInstance = null; }
+  const ph = document.getElementById('placeholderState');
+  if (ph.style.display !== 'none') drawPlaceholderChart();
+  else if (document.getElementById('results-area').classList.contains('visible')) drawResultChart();
+});
+
+/* ─────────────────────────────────────
+   CHART INSTANCES
+───────────────────────────────────── */
+let salesChartInstance = null;
+let salesChartResultInstance = null;
+
+const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'];
+const sampleData = [182000, 210000, 195000, 248000, 230000, 275000];
+
+function getChartColors() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    grid: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(10,37,64,0.06)',
+    tick: isDark ? '#4A6A8A' : '#8A9BB0',
+    bg: isDark ? '#0F2035' : '#FFFFFF',
+  };
+}
+
+function drawChart(canvasId, ref) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  const c = getChartColors();
+  return new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Sales (₹)',
+        data: sampleData,
+        borderColor: '#00C49A',
+        backgroundColor: 'rgba(0,196,154,0.08)',
+        pointBackgroundColor: '#00C49A',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.45,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0A2540',
+          titleColor: 'rgba(255,255,255,0.7)',
+          bodyColor: '#00C49A',
+          padding: 10,
+          displayColors: false,
+          callbacks: {
+            label: ctx => '₹' + ctx.parsed.y.toLocaleString('en-IN')
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: c.grid, drawBorder: false },
+          ticks: { color: c.tick, font: { family: 'DM Sans', size: 11 } }
+        },
+        y: {
+          grid: { color: c.grid, drawBorder: false },
+          ticks: {
+            color: c.tick,
+            font: { family: 'DM Sans', size: 11 },
+            callback: v => '₹' + (v/1000).toFixed(0) + 'K'
+          }
+        }
+      }
+    }
+  });
+}
+
+function drawPlaceholderChart() {
+  salesChartInstance = drawChart('salesChart', salesChartInstance);
+}
+function drawResultChart() {
+  salesChartResultInstance = drawChart('salesChartResult', salesChartResultInstance);
+}
+
+// Draw placeholder chart on load
+window.addEventListener('load', drawPlaceholderChart);
+
+/* ─────────────────────────────────────
+   SCORE CALCULATION LOGIC
+───────────────────────────────────── */
+function calculateScore(sales, gstPaid, delay, bizAge) {
+  let score = 40; // base score
+  const breakdown = {
+    base: 40,
+    filing: 0,
+    gstRatio: 0,
+    salesVol: 0,
+    bizAge: 0
+  };
+
+  // Filing regularity
+  if (delay === 'none')       { score += 20; breakdown.filing = 20; }
+  else if (delay === 'minor') { score += 10; breakdown.filing = 10; }
+  else                        { score += 0;  breakdown.filing = 0;  }
+
+  // GST-to-sales ratio
+  if (sales > 0 && (gstPaid / sales) >= 0.15) { score += 15; breakdown.gstRatio = 15; }
+
+  // Sales volume
+  if (sales > 200000) { score += 15; breakdown.salesVol = 15; }
+
+  // Business age
+  if (bizAge === 'gt3')      { score += 10; breakdown.bizAge = 10; }
+  else if (bizAge === '1to3'){ score += 5;  breakdown.bizAge = 5;  }
+
+  // Cap at 100
+  score = Math.min(100, score);
+
+  return { score, breakdown };
+}
+
+function getRiskLevel(score) {
+  if (score >= 70) return {
+    level: 'Low Risk', badge: 'low', color: '#10B981',
+    barColor: '#10B981', barWidth: '30%',
+    sub: 'High creditworthiness detected',
+    icon: 'fa-shield', iconBg: 'rgba(16,185,129,0.12)', iconColor: '#10B981',
+    loanText: 'Eligible for Loan up to ₹5,00,000',
+    loanSub: 'Auto-approved by AI model'
+  };
+  if (score >= 50) return {
+    level: 'Medium Risk', badge: 'med', color: '#F59E0B',
+    barColor: '#F59E0B', barWidth: '60%',
+    sub: 'Additional verification recommended',
+    icon: 'fa-triangle-exclamation', iconBg: 'rgba(245,158,11,0.12)', iconColor: '#F59E0B',
+    loanText: 'Eligible with Conditions',
+    loanSub: 'Collateral or co-signee required'
+  };
+  return {
+    level: 'High Risk', badge: 'high', color: '#EF4444',
+    barColor: '#EF4444', barWidth: '100%',
+    sub: 'Significant compliance gaps detected',
+    icon: 'fa-circle-xmark', iconBg: 'rgba(239,68,68,0.12)', iconColor: '#EF4444',
+    loanText: 'Not Eligible for Loan',
+    loanSub: 'Improve GST compliance first'
+  };
+}
+
+function generateInsights(sales, gstPaid, delay, bizAge, score, breakdown) {
+  const insights = [];
+
+  if (breakdown.filing === 20) {
+    insights.push({ text: '<strong>Consistent GST filing</strong> improved creditworthiness significantly. No filing delays detected in the assessment period.', color: '#10B981' });
+  } else if (breakdown.filing === 10) {
+    insights.push({ text: '<strong>Minor filing delays</strong> were noted. Timely compliance would further improve the score by +10 points.', color: '#F59E0B' });
+  } else {
+    insights.push({ text: '<strong>Frequent filing delays</strong> critically reduced the score. Regular GST compliance is essential for credit access.', color: '#EF4444' });
+  }
+
+  if (breakdown.salesVol === 15) {
+    insights.push({ text: '<strong>Strong revenue trend detected.</strong> Monthly sales above ₹2,00,000 demonstrates solid business activity.', color: '#10B981' });
+  } else {
+    insights.push({ text: '<strong>Below-threshold sales volume</strong> limits credit score. Revenue above ₹2,00,000/month would unlock +15 points.', color: '#F59E0B' });
+  }
+
+  if (breakdown.gstRatio === 15) {
+    insights.push({ text: '<strong>Healthy GST-to-sales ratio</strong> confirms tax compliance. Ratio ≥15% signals reliable revenue reporting.', color: '#10B981' });
+  } else {
+    insights.push({ text: '<strong>GST-to-sales ratio below 15%.</strong> This may indicate under-reporting or a mismatch in declared revenue.', color: '#EF4444' });
+  }
+
+  if (bizAge === 'gt3') {
+    insights.push({ text: '<strong>Established business (3+ years)</strong> adds credibility. Mature MSMEs demonstrate operational stability.', color: '#6366F1' });
+  }
+
+  return insights.slice(0, 3);
+}
+
+/* ─────────────────────────────────────
+   MAIN HANDLER
+───────────────────────────────────── */
+function handleGenerate() {
+  const salesVal   = parseFloat(document.getElementById('sales').value) || 0;
+  const gstPaidVal = parseFloat(document.getElementById('gstPaid').value) || 0;
+  const delayVal   = document.getElementById('delay').value;
+  const bizAgeVal  = document.getElementById('bizAge').value;
+
+  // Input validation
+  if (salesVal <= 0 || gstPaidVal <= 0) {
+    alert('Please enter valid Monthly Sales and GST Paid values.');
+    return;
+  }
+
+  // Hide placeholder, show loading
+  document.getElementById('placeholderState').style.display = 'none';
+  document.getElementById('results-area').classList.remove('visible');
+
+  const inputBody   = document.getElementById('inputBody');
+  const generateBtn = document.getElementById('generateBtn');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+
+  generateBtn.disabled = true;
+  generateBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Processing...';
+  loadingOverlay.classList.add('active');
+
+  // Animate loading steps
+  const steps = ['step1','step2','step3','step4'];
+  steps.forEach(id => {
+    document.getElementById(id).className = 'loading-step';
+  });
+
+  let stepIdx = 0;
+  const stepTimer = setInterval(() => {
+    if (stepIdx < steps.length) {
+      if (stepIdx > 0) document.getElementById(steps[stepIdx-1]).className = 'loading-step done';
+      document.getElementById(steps[stepIdx]).className = 'loading-step active';
+      stepIdx++;
+    } else {
+      clearInterval(stepTimer);
+    }
+  }, 380);
+
+  // After 1.8s, show results
+  setTimeout(() => {
+    clearInterval(stepTimer);
+    steps.forEach(id => document.getElementById(id).className = 'loading-step done');
+
+    setTimeout(() => {
+      loadingOverlay.classList.remove('active');
+      generateBtn.disabled = false;
+      generateBtn.innerHTML = '<i class="fa fa-rotate-right"></i> Recalculate Score';
+
+      const { score, breakdown } = calculateScore(salesVal, gstPaidVal, delayVal, bizAgeVal);
+      const risk = getRiskLevel(score);
+      const insights = generateInsights(salesVal, gstPaidVal, delayVal, bizAgeVal, score, breakdown);
+
+      renderResults(score, risk, insights, breakdown);
+    }, 300);
+  }, 1800);
+}
+
+/* ─────────────────────────────────────
+   RENDER RESULTS
+───────────────────────────────────── */
+function renderResults(score, risk, insights, breakdown) {
+  // Show results area
+  const resultsArea = document.getElementById('results-area');
+  resultsArea.classList.add('visible');
+
+  // Animate gauge
+  const circumference = 2 * Math.PI * 54; // ~339
+  const gaugeFill = document.getElementById('gaugeFill');
+  const offset = circumference - (score / 100) * circumference;
+  setTimeout(() => {
+    gaugeFill.style.strokeDasharray = circumference;
+    gaugeFill.style.strokeDashoffset = offset;
+  }, 100);
+
+  // Animate counter
+  animateCounter('gaugeNumber', 0, score, 1200);
+
+  // Score badge
+  const badge = document.getElementById('scoreBadge');
+  badge.textContent = risk.level;
+  badge.className = `score-badge ${risk.badge}`;
+
+  // Risk card
+  document.getElementById('riskIcon').style.background = risk.iconBg;
+  document.getElementById('riskIcon').innerHTML = `<i class="fa ${risk.icon}" style="color:${risk.iconColor}"></i>`;
+  document.getElementById('riskValue').textContent = risk.level;
+  document.getElementById('riskValue').style.color = risk.color;
+  document.getElementById('riskSub').textContent = risk.sub;
+  setTimeout(() => {
+    document.getElementById('riskBar').style.width = risk.barWidth;
+    document.getElementById('riskBar').style.background = risk.barColor;
+  }, 200);
+
+  // Loan card
+  document.getElementById('loanValue').textContent = risk.loanText;
+  document.getElementById('loanSub').textContent = risk.loanSub;
+
+  // Insights
+  const insightsList = document.getElementById('insightsList');
+  insightsList.innerHTML = insights.map(ins => `
+    <div class="insight-item">
+      <span class="insight-dot" style="background:${ins.color}"></span>
+      <p class="insight-text">${ins.text}</p>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    insightsList.querySelectorAll('.insight-item').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), i * 180);
+    });
+  }, 200);
+
+  // AI Explainability factors
+  const factorsData = [
+    { name: 'Base Score',           val: breakdown.base,    max: 40,  color: '#6366F1' },
+    { name: 'Filing Regularity',    val: breakdown.filing,  max: 20,  color: '#00C49A' },
+    { name: 'GST-to-Sales Ratio',   val: breakdown.gstRatio,max: 15,  color: '#00C49A' },
+    { name: 'Sales Volume',         val: breakdown.salesVol,max: 15,  color: '#F59E0B' },
+    { name: 'Business Maturity',    val: breakdown.bizAge,  max: 10,  color: '#818CF8' },
+  ];
+  const factorsList = document.getElementById('factorsList');
+  factorsList.innerHTML = factorsData.map(f => `
+    <div class="factor-row">
+      <div class="factor-name">${f.name}</div>
+      <div class="factor-bar-wrap">
+        <div class="factor-bar-track">
+          <div class="factor-bar-fill" data-w="${(f.val/f.max)*100}%" style="background:${f.color}"></div>
+        </div>
+      </div>
+      <div class="factor-score" style="color:${f.color}">+${f.val}</div>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    factorsList.querySelectorAll('.factor-bar-fill').forEach((bar, i) => {
+      setTimeout(() => { bar.style.width = bar.getAttribute('data-w'); }, i * 120);
+    });
+  }, 300);
+
+  // Draw chart in results area
+  if (salesChartResultInstance) salesChartResultInstance.destroy();
+  drawResultChart();
+}
+
+/* ─────────────────────────────────────
+   COUNTER ANIMATION
+───────────────────────────────────── */
+function animateCounter(elementId, from, to, duration) {
+  const el = document.getElementById(elementId);
+  const start = performance.now();
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  function update(now) {
+    const t = Math.min((now - start) / duration, 1);
+    el.textContent = Math.round(from + (to - from) * easeOut(t));
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+/* ─────────────────────────────────────
+   DOWNLOAD REPORT
+───────────────────────────────────── */
+function downloadReport() {
+  const score = document.getElementById('gaugeNumber').textContent;
+  const risk = document.getElementById('riskValue').textContent;
+  const loan = document.getElementById('loanValue').textContent;
+  alert(
+    `📄 CrediGST AI — Credit Report\n\n` +
+    `Credit Score:    ${score}/100\n` +
+    `Risk Level:      ${risk}\n` +
+    `Eligibility:     ${loan}\n\n` +
+    `Generated by: GSTScore AI\n` +
+    `Platform: Just UI Prototype only with some math logics\n` +
+    `Institution: Central University of Karnataka\n\n` +
+    `(In production, this would download a PDF report.)`
+  );
+}
+</script>
+</body>
+</html>
